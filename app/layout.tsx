@@ -5,26 +5,25 @@
  * Fontlar, metadata ve global CSS burada bağlanıyor.
  */
 
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import type { Metadata } from 'next';
+import { IBM_Plex_Mono, Sora } from 'next/font/google';
+import './globals.css';
 
-// Ana metin fontu
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const sora = Sora({
+  variable: '--font-sora',
+  subsets: ['latin'],
 });
 
-// Kod / teknik metinler için mono font
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const ibmPlexMono = IBM_Plex_Mono({
+  variable: '--font-plex-mono',
+  subsets: ['latin'],
+  weight: ['400', '500'],
 });
 
 export const metadata: Metadata = {
-  title: "Belge Donusturucu | Staj Projesi",
+  title: 'Document Studio | Staj Projesi',
   description:
-    "Word, Excel ve gorsel dosyalarini PDF'e ceviren ve ZIP olarak indiren web uygulamasi",
+    'Word, Excel, sunum ve veri formatlarini profesyonel bir arayuzle donustoren web uygulamasi',
 };
 
 export default function RootLayout({
@@ -34,9 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${sora.variable} ${ibmPlexMono.variable} antialiased`}>
         {children}
       </body>
     </html>
