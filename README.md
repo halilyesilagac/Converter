@@ -1,8 +1,5 @@
 # Belge Donusturucu - Staj Projesi
 
-## Proje Ozeti 
-Bu projede benden istenen sey, farkli turdeki dokumanlari PDF'e cevirmekti. Ama is sadece tek PDF uretilmesi degildi. Asil onemli kisim, PDF ciktilarini ZIP icinde standart bir sekilde isimlendirip vermekti.
-
 Yani kullanici 1 ya da birden fazla dosya yuklediginde sistem:
 - Dosyalari uygun yontemle PDF'e ceviriyor
 - Gerekirse PDF'i sayfa sayfa ayiriyor
