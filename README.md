@@ -1,77 +1,137 @@
-# Belge Donusturucu - Staj Projesi
+# Document Converter
 
-Yani kullanici 1 ya da birden fazla dosya yuklediginde sistem:
-- Dosyalari uygun yontemle PDF'e ceviriyor
-- Gerekirse PDF'i sayfa sayfa ayiriyor
-- ZIP icinde ciktilari 1.pdf, 2.pdf, 3.pdf... diye veriyor
+Belge donusturucu, bir veya birden fazla dosyayi alip secilen cikti moduna gore ZIP olarak indiren web tabanli bir donusum uygulamasidir. Proje, staj kapsaminda; dosya formatlarini koruyarak PDF, JPG ve XLSX ciktilari uretmek ve ciktilari standart isimlendirme ile teslim etmek icin gelistirildi.
 
-Bu gorevi garantiye almak icin projeyi iki modlu yaptim:
-- Normal Mod: Her dosya tek PDF
-- Parcalara Bol Modu: PDF cikti sayfa sayfa ayrilir
+## Neler Yapar
 
-## Gorevle Uyum Tablosu
-| Istenen | Durum |
-|---|---|
-| Web tabanli cozum | Tamam |
-| DOC, DOCX, JPG, PNG, XLS, XLSX destegi | Tamam |
-| PDF donusumu | Tamam |
-| ZIP olarak indirme | Tamam |
-| ZIP icinde 1.pdf, 2.pdf, 3.pdf... | Tamam |
-| Sayfa sayfa ayirma (opsiyonel mod) | Tamam |
+Uygulama su akislari destekler:
 
-## Kullanicinin Gordugu Akis
-1. Siteye giriyor
-2. Dosyalari secip yukluyor (veya surukle birak yapiyor)
-3. Istiyorsa "Parcalara Bol" secenegini aciyor
-4. Donustur butonuna basiyor
-5. ZIP dosyasini indiriyor
-6. ZIP icinde sirayla 1.pdf, 2.pdf, 3.pdf... dosyalarini goruyor
+- `toPDF`: PDF, DOC, DOCX, JPG, PNG, XLS, XLSX, PPT, PPTX dosyalarini PDF'e cevirir
+- `toJPG`: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX dosyalarini sayfa sayfa JPG'ye cevirir
+- `toXLS`: JSON, CSV, HTML/HTM verilerini XLSX dosyasina cevirir
 
-## Iki Modun Farki
-### 1) Normal Mod
-- Secenek kapaliysa calisir
-- Her dosya tek bir PDF olarak ZIP'e eklenir
-- Ornek: 3 dosya yuklenirse 3 PDF gelir
+Her islem sonunda sonuclar ZIP olarak indirilir. ZIP icindeki dosyalar `1.pdf`, `2.pdf`, `3.pdf` veya JPG modunda `1.jpg`, `2.jpg`, `3.jpg` seklinde sirali verilir.
 
-### 2) Parcalara Bol Modu
-- Secenek aciksa calisir
-- Olusan PDF sayfa sayfa ayrilir
-- Ornek: 5 sayfa docx yuklenirse 1.pdf..5.pdf olur
-- Orijinal dosya adini degil, sadece sirali adlandirmayi kullanirim
+## Arayuz Ozellikleri
 
-## Teknik Mimari
+- 3 sekmeli ana ekran: PDF, XLS ve JPG modlari
+- Tema secimi: Corporate, Forest, Sunset
+- Surukle-birak dosya yukleme
+- Tek veya toplu dosya islemi
+- `Parcalara Bol` secenegi ile PDF ciktilarini sayfa sayfa ayirma
+- Islem sirasinda progress mesajlari ve otomatik indirme
+
+## Donusum Akisi
+
+### PDF modu
+Gelen dosya turune gore uygun donusum yolu secilir ve once PDF uretilir. Ardindan `Parcalara Bol` aciksa PDF sayfalar halinde ayrilir ve ZIP'e eklenir.
+
+### JPG modu
+Once dosya PDF'e normalize edilir, sonra PDF sayfalari JPG olarak cikartilir.
+
+### XLS modu
+JSON, CSV veya HTML verisi tabloya cevrilir ve XLSX olarak uretilebilir hale getirilir.
+
+## Desteklenen Donusum Yollari
+
+### Gorseller
+- JPG/PNG -> PDF
+- PDF -> JPG
+
+### Word belgeleri
+- DOCX -> PDF icin Microsoft Word COM
+- DOC icin LibreOffice fallback
+- Gerekirse Word tarafinda hata durumunda yedek yol kullanilir
+
+### Excel dosyalari
+- XLS/XLSX -> PDF icin Microsoft Excel COM
+- COM tarafinda sorun olursa LibreOffice fallback
+- PDF uretildikten sonra JPG modunda ayni akis kullanilir
+
+### PowerPoint sunumlari
+- PPT/PPTX -> PDF icin Microsoft PowerPoint COM
+- Pywin32 / pythoncom bulunmazsa PowerShell tabanli COM fallback
+- O da basarisiz olursa LibreOffice fallback
+- Amac, slayttaki metin ve yerlesimi mümkün oldugunca korumaktir
+
+## Teknik Yapi
+
 ### Frontend
-- Next.js + React + TypeScript
-- Dosya secme / drag-drop
-- API'ye dosyalari FormData ile gonderme
-- Zip sonucunu kullaniciya otomatik indirtme
+- Next.js App Router
+- React + TypeScript
+- `app/page.tsx` uzerinden sekmeli arayuz
+- `app/globals.css` ile studio tarzinda tema destekli tasarim
 
 ### Backend
-- Next.js API Route
-- Dosya uzantisina gore uygun donusum yolu secimi
-- Sonuclarin tek listede toplanmasi
-- Sayfa bolme secenegi aciksa PDF splitting
-- ZIP olusturma ve response donme
+- `app/api/convert/route.ts` tum donusum akisini yonetir
+- Dosya turune gore uygun helper fonksiyonu secilir
+- Gecici dosyalar `os.tmpdir()` altinda olusturulur
+- Sonuc ZIP'i `archiver` ile uretilir
 
-### Donusum Motorlari
-- JPG/PNG: sharp + pdf-lib
-- DOCX: Python + Microsoft Word COM
-- DOC: LibreOffice fallback
-- XLS/XLSX: Python + Microsoft Excel COM
+### Kullanilan Kutuphaneler
+- `pdf-lib` -> PDF olusturma ve sayfa ayirma
+- `sharp` -> gorsel isleme
+- `xlsx` -> tablo/veri donusumleri
+- `archiver` -> ZIP paketleme
+- `mammoth` -> Word icerik isleme tarafinda yardimci kullanımlar
 
-## Neden Bu Yapiyi Sectim?
-- Font/duzen koruma benim icin kritikti, bu yuzden Word/Excel dosyalarinda Office COM kullandim.
-- Eski DOC uyumlulugu icin LibreOffice fallback ekledim.
-- Gorevde istenen parcalama mantigini gostermek icin ayri bir "Parcalara Bol" modu ekledim.
-- Cikti standardini bozmayip her durumda sirali adlandirma kullandim.
+### Python Scriptleri
+- `scripts/word_to_pdf.py`
+- `scripts/excel_to_pdf.py`
+- `scripts/ppt_to_pdf.py`
+- `scripts/pdf_to_jpg.py`
 
-## Performans Tarafinda Yaptigim Iyilestirmeler
-- Resim tarafinda gereksiz cift donusum adimlarini azalttim
-- Dosya okuma/yazma akislarini daha verimli hale getirdim
-- Gecici dosya temizligini tek adimla topladim
-- Uygun kisimlarda paralel isleme kullandim
+## Cikti Standartlari
+
+- Her girdi dosyasi icin sirali cikti mantigi kullanilir
+- PDF ciktilari gerekiyorsa sayfa sayfa ayrilir
+- JPG ciktilari PDF sayfa sirasi ile numaralandirilir
+- Desteklenmeyen durumlarda bos PDF olusturulup kullanici akisi kirilmaz
+
+## Neden Bu Mimari?
+
+- Ofis belgelerinde gorunum korunumu onemli oldugu icin Word, Excel ve PowerPoint tarafinda Office COM bazli cozumler kullanildi
+- Windows ortaminda COM bagimliligi sorun cikardiginda LibreOffice fallback eklendi
+- PowerPoint tarafinda pywin32 eksikligi icin PowerShell COM fallback eklendi
+- Kullanici tarafinda tutarli bir indirme deneyimi icin ZIP tabanli tek cikti modeli secildi
+- Her format icin ayri mod yerine tek API uzerinden yonetilen bir akış kuruldu
+
+## Kurulum
+
+### Gereksinimler
+- Node.js 18+
+- Python 3.11+
+- Microsoft Office
+- LibreOffice
+- Windows ortamı
+
+### Node bagimliliklari
+```bash
+npm install
+```
+
+### Python tarafi
+PowerPoint, Word ve Excel COM akislari icin genellikle `pywin32` gerekir:
+
+```bash
+python -m pip install pywin32
+```
+
+## Calistirma
+
+### Gelistirme modu
+```bash
+npm run dev
+```
+
+### Production build
+```bash
+npm run build
+npm start
+```
 
 ## Dosya Yapisi
+
 ```text
 document-converter/
 ├─ app/
@@ -81,7 +141,10 @@ document-converter/
 │  └─ globals.css
 ├─ scripts/
 │  ├─ word_to_pdf.py
-│  └─ excel_to_pdf.py
+│  ├─ excel_to_pdf.py
+│  ├─ ppt_to_pdf.py
+│  └─ pdf_to_jpg.py
+├─ public/
 ├─ next.config.ts
 ├─ eslint.config.mjs
 ├─ postcss.config.mjs
@@ -90,38 +153,11 @@ document-converter/
 └─ README.md
 ```
 
-## Kurulum ve Calistirma
-### Gereksinimler
-- Node.js 18+
-- Python 3.11+
-- Microsoft Office (Word + Excel)
-- LibreOffice (onerilir)
-
-### Kurulum
-```bash
-npm install
-python -m pip install pywin32
-```
-
-### Gelistirme Modu
-```bash
-cd document-converter
-npm run dev
-```
-
-### Production Modu
-```bash
-cd document-converter
-npm run build
-npm start
-```
-
-
-
 ## Bilinen Sinirlar
-- Word/Excel COM tarafi Windows ortamina bagimli
-- Cok buyuk dosyalarda sure artabilir
-- Eski DOC formatinda nadiren gorunum farki olabilir
+
+- Windows disinda COM bazli Office akislari calismaz
+- Microsoft Office yüklu degilse Word/Excel/PowerPoint tarafinda fallback'a dusulur
+- Cok buyuk sunum ve tablolarin islenmesi daha uzun surebilir
+- PowerPoint icin en iyi sonuc Office COM ile alinmistir; fallback'lar uyumluluk icindir
 
 
-Son guncelleme: 22 Mart 2026
